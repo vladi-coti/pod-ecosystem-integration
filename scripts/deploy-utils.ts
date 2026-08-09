@@ -1538,9 +1538,38 @@ export const deployAndWireTestnetPriceOracle = async (
   return oracle;
 };
 
+/**
+ * Fully-qualified Inbox name. PEI still has a stale local `contracts/Inbox.sol` mirror
+ * alongside `npmFilesToBuild` from `@coti-io/coti-pod-inbox-contracts`, so bare `"Inbox"`
+ * is ambiguous for Hardhat artifact lookup.
+ */
+export const INBOX_FQN =
+  "@coti-io/coti-pod-inbox-contracts/contracts/Inbox.sol:Inbox" as const;
+
 /** Load the compiled `Inbox` artifact (abi + constructor-arg-free creation bytecode) from disk. */
 export const readInboxArtifact = async (): Promise<InboxArtifact> => {
-  const artifactPath = path.resolve(process.cwd(), "artifacts/contracts/Inbox.sol/Inbox.json");
+  const candidates = [
+    path.resolve(
+      process.cwd(),
+      "artifacts/@coti-io/coti-pod-inbox-contracts/contracts/Inbox.sol/Inbox.json"
+    ),
+    path.resolve(process.cwd(), "artifacts/contracts/Inbox.sol/Inbox.json"),
+  ];
+  let artifactPath = "";
+  for (const p of candidates) {
+    try {
+      await fs.access(p);
+      artifactPath = p;
+      break;
+    } catch {
+      /* try next */
+    }
+  }
+  if (!artifactPath) {
+    throw new Error(
+      `readInboxArtifact: missing Inbox.json (run \`npx hardhat compile\` first). Tried:\n  - ${candidates.join("\n  - ")}`
+    );
+  }
   const raw = await fs.readFile(artifactPath, "utf8");
   const json = JSON.parse(raw) as { abi: InboxArtifact["abi"]; bytecode?: string };
   if (!json.bytecode || !json.bytecode.startsWith("0x")) {
@@ -1578,7 +1607,7 @@ export const deployDeterministicInbox = async (params: {
     artifact,
     saltLabel: params.saltLabel,
   });
-  const inbox = await params.viem.getContractAt("Inbox", result.address, {
+  const inbox = await params.viem.getContractAt(INBOX_FQN, result.address, {
     client: { public: params.publicClient, wallet: params.walletClient },
   });
   return { ...result, inbox, deployer };

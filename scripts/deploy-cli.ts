@@ -20,6 +20,7 @@ import {
   deployOracleForChain,
   ensureMinerRegistered,
   getViemClients,
+  INBOX_FQN,
   oracleConfigFromChain,
   oracleAdapterType,
   bandStdRefForChain,
@@ -278,7 +279,7 @@ const ppFactoryVerifyArgs = (ctx: DeployCtx): string[] => {
 };
 
 const getInbox = (ctx: DeployCtx) =>
-  ctx.viem.getContractAt("Inbox", ctx.inboxAddress, {
+  ctx.viem.getContractAt(INBOX_FQN, ctx.inboxAddress, {
     client: { public: ctx.publicClient, wallet: ctx.walletClient },
   });
 
