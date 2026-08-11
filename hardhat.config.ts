@@ -57,7 +57,7 @@ const npmSolidityRoots = (packageName: string, subdir: string, opts?: { skipTest
 
 /** Inbox + coti-contracts pod/oracle + sim-coti — no link-contracts mirror. */
 const npmFilesToBuild = [
-  ...npmSolidityRoots("@coti-io/coti-pod-inbox-contracts", "contracts"),
+  ...npmSolidityRoots("@coti-io/coti-pod-inbox-contracts", "contracts", { skipTestDir: true }),
   ...npmSolidityRoots("@coti-io/coti-contracts", "contracts/pod"),
   ...npmSolidityRoots("@coti-io/coti-contracts", "contracts/oracle"),
   ...npmSolidityRoots("@coti-io/sim-coti-node", "contracts", { skipTestDir: true }),
